@@ -1,3 +1,5 @@
+import { ScrollTrigger } from 'gsap/all';
+
 import gsap from './gsap';
 
 const isCalm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -16,14 +18,19 @@ export function reveal(targets, vars, trigger = targets) {
     });
 }
 
-// Opens a picture from top to bottom.
-export function openPicture(frame, trigger) {
+// The whole picture fades in and rises a little, but only once it has fully arrived: no half-drawn pictures.
+export function revealPicture(frame, trigger) {
     if (isCalm()) return;
 
-    const scrollTrigger = { trigger, start: 'clamp(top 80%)', once: true };
+    const image = frame.querySelector('img');
+    const show = gsap.fromTo(frame,
+        { opacity: 0, y: 40 },
+        { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out', clearProps: 'opacity,transform', paused: true });
 
-    gsap.fromTo(frame,
-        { clipPath: 'inset(0% 0% 100% 0%)' },
-        { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, ease: 'power3.inOut', clearProps: 'clipPath', scrollTrigger });
-    gsap.from(frame.querySelector('img'), { scale: 1.12, duration: 1.6, ease: 'power3.out', clearProps: 'transform', scrollTrigger });
+    ScrollTrigger.create({
+        trigger,
+        start: 'clamp(top 85%)',
+        once: true,
+        onEnter: () => image.decode().catch(() => {}).then(() => show.play()),
+    });
 }

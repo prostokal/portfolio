@@ -6,7 +6,7 @@ import { SectionHead } from '../../components/SectionHead/SectionHead';
 
 import gsap from '../../libs/gsap';
 import { useGSAP } from '@gsap/react';
-import { openPicture, reveal } from '../../libs/reveal';
+import { reveal, revealPicture } from '../../libs/reveal';
 
 // Pages of this site open in the same tab, everything else in a new one.
 const target = (link) => (link.isPage ? {} : { target: '_blank', rel: 'noreferrer' });
@@ -14,8 +14,8 @@ const target = (link) => (link.isPage ? {} : { target: '_blank', rel: 'noreferre
 export function Portfolio() {
     useGSAP(() => {
         gsap.utils.toArray('.project').forEach((row) => {
-            openPicture(row.querySelector('.project__picture'), row);
-            reveal(row.querySelectorAll('.project__info > *'), { y: 24, stagger: 0.1, delay: 0.3 }, row);
+            revealPicture(row.querySelector('.project__picture'), row);
+            reveal(row.querySelectorAll('.project__info > *'), { y: 24, stagger: 0.07, delay: 0.12 }, row);
         });
     });
 
