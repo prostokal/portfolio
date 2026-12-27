@@ -129,3 +129,71 @@
         -webkit-mask-composite: source-in;
     }
 }
+
+// Kept in this file: the build may load a shared file earlier, and these rules must come last.
+@media (max-width: 768px) {
+    .promo {
+        min-height: unset;
+        height: 100vh;
+        height: 100svh;
+        max-height: 860px;
+        padding-top: 50px;
+        overflow: hidden;
+        &__title {
+            font-size: 48px;
+            line-height: 50px;
+        }
+    }
+}
+@media (max-width: 576px) {
+    .promo {
+        min-height: 600px;
+        padding: 40px 0 36px 0;
+        // The button goes to the bottom, so it doesn't cover the face.
+        .container,
+        &__content {
+            height: 100%;
+        }
+        &__btns {
+            margin-top: 36px;
+        }
+        &__cta {
+            order: 1;
+            align-self: stretch;
+            margin-top: auto;
+        }
+        &__title {
+            font-size: 40px;
+            line-height: 42px;
+        }
+        &__offer {
+            font-size: 19px;
+            line-height: 27px;
+            span {
+                display: table; // on its own line, so the text doesn't run over the face
+            }
+        }
+        &__portrait img {
+            height: 100%;
+        }
+    }
+}
+// A phone on its side: the button has to fit on the first screen.
+@media (min-width: 577px) and (max-height: 520px) {
+    .promo {
+        padding-top: 30px;
+        &__title {
+            font-size: 48px;
+            line-height: 50px;
+        }
+        &__offer,
+        &__cta {
+            margin-top: 16px;
+        }
+        &__btns {
+            flex-direction: row;
+            gap: 28px;
+            margin-top: 28px;
+        }
+    }
+}
