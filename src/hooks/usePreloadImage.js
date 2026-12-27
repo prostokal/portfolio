@@ -14,10 +14,13 @@ export function usePreloadImage(src) {
         img.addEventListener('load', handleLoad);
         img.addEventListener('error', handleError);
         img.src = src;
+        // On a slow connection the page opens without the picture; it fades in when it arrives.
+        const timer = setTimeout(handleLoad, 1000);
         if (img.complete) {
             handleLoad();
         }
         return () => {
+            clearTimeout(timer);
             img.removeEventListener('load', handleLoad);
             img.removeEventListener('error', handleError);
 

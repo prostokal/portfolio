@@ -64,7 +64,12 @@ export function Promo()  {
             <div className="promo__portrait">
                 <picture>
                     <source media="(max-width: 992px)" srcSet={backgroundS}></source>
-                    <img src={backgroundB} alt="portrait"/>
+                    <img
+                        src={backgroundB}
+                        alt="Nikita Volokhov"
+                        fetchPriority="high"
+                        onLoad={(event) => event.currentTarget.classList.add('is-loaded')}
+                    />
                 </picture>
             </div>
 
