@@ -1,0 +1,173 @@
+@use "../../scss/base/variables" as *;
+@use "../../scss/base/mixins" as *;
+.services {
+    background: #fff;
+    padding: u(110) 0 u(120) 0;
+    &__list {
+        list-style-type: none;
+        border-bottom: 1px solid $border-color;
+    }
+    &__item {
+        display: grid;
+        grid-template-columns: u(400) 1fr u(200);
+        gap: u(50);
+        align-items: baseline;
+        padding: u(34) 0;
+        border-top: 1px solid $border-color;
+        &-title {
+            font-size: u(28);
+            line-height: u(36);
+            font-weight: 700;
+        }
+        &-text {
+            margin: 0;
+            font-size: u(18);
+            line-height: u(28);
+            opacity: .85;
+        }
+        &-price {
+            font-size: u(20);
+            line-height: u(28);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+    }
+    // Quieter than the main button: only a border until the pointer is over it.
+    &__ask {
+        display: inline-block;
+        margin-top: u(12);
+        color: $ink-color;
+        &-body {
+            display: flex;
+            align-items: center;
+            gap: u(10);
+            min-height: u(44);
+            padding: 0 u(14) 0 u(16);
+            border: 1px solid rgba($ink-color, .25);
+            border-radius: u(4);
+            font-size: u(16);
+            line-height: u(22);
+            font-weight: 600;
+            white-space: nowrap;
+            transition: background-color .3s, border-color .3s, transform .25s $ease;
+        }
+        .arrow {
+            width: u(18);
+            height: u(18);
+        }
+        &:hover {
+            color: $ink-color;
+            text-decoration: none;
+        }
+        &:active &-body {
+            transform: scale(.96);
+        }
+    }
+    &__subtitle {
+        margin-top: u(90);
+        font-size: u(28);
+        line-height: u(36);
+        font-weight: 700;
+    }
+    &__steps {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: u(50);
+        margin: u(26) 0 0 0;
+        padding: 0;
+        list-style-type: none;
+    }
+    &__step {
+        &-number {
+            font-size: u(48);
+            line-height: u(60);
+            font-weight: bold;
+            opacity: .15;
+        }
+        &-title {
+            font-size: u(20);
+            line-height: u(28);
+            font-weight: 600;
+        }
+        &-text {
+            margin: u(8) 0 0 0;
+            font-size: u(17);
+            line-height: u(26);
+            opacity: .85;
+        }
+    }
+}
+@media (hover: hover) {
+    .services__ask:hover {
+        @include run-arrow;
+        .services__ask-body {
+            background: $main-color;
+            border-color: $main-color;
+        }
+    }
+}
+@media (max-width: 992px) {
+    .services__item {
+        grid-template-columns: 1fr auto;
+        gap: 10px 30px;
+        &-text {
+            grid-area: 2 / 1;
+            max-width: 560px;
+        }
+        &-aside {
+            grid-area: 1 / 2 / 3 / 3;
+        }
+    }
+}
+@media (max-width: 768px) {
+    .services {
+        padding: 70px 0;
+        &__item {
+            grid-template-columns: 1fr;
+            gap: 8px;
+            padding: 24px 0;
+            &-title {
+                font-size: 24px;
+                line-height: 30px;
+            }
+            &-text {
+                grid-area: auto;
+                font-size: 17px;
+                line-height: 25px;
+            }
+            &-aside {
+                grid-area: auto;
+                display: flex;
+                align-items: center;
+                flex-wrap: wrap; // the narrowest phones: the button goes under the price
+                justify-content: space-between;
+                gap: 10px 16px;
+                margin-top: 8px;
+            }
+        }
+        &__ask {
+            margin-top: 0;
+        }
+        &__subtitle {
+            margin-top: 56px;
+            font-size: 24px;
+        }
+        &__steps {
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+        &__step {
+            display: grid;
+            grid-template-columns: 44px 1fr;
+            &-number {
+                grid-row: span 2;
+                font-size: 40px;
+                line-height: 32px;
+            }
+            &-text {
+                grid-column: 2;
+                margin-top: 4px;
+            }
+        }
+    }
+}

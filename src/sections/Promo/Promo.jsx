@@ -4,13 +4,12 @@ import './Promo.scss';
 import backgroundB from '../../assets/img/promo/nnnn.webp'
 import backgroundS from '../../assets/img/promo/nnn-small.webp'
 
-import {useState, useEffect} from 'react';
-
 import gsap from '../../libs/gsap';
-import { lenis, scrollTo} from '../../libs/lenis';
+import { Button } from '../../components/Button/Button';
+import { scrollTo } from '../../libs/lenis';
 
 import { useGSAP } from '@gsap/react';
-import { SplitText, ScrollTrigger} from 'gsap/all';
+import { SplitText } from 'gsap/all';
 
 export function Promo()  {
 
@@ -23,7 +22,7 @@ export function Promo()  {
             opacity: 0,
             scrollTrigger: {
                 trigger: ".promo",
-                start: "top 5%",
+                start: "top top",
                 scrub: true,
             }
         })
@@ -35,18 +34,15 @@ export function Promo()  {
             x: 80,
             opacity: 0,
             duration: 0.7,
-            stagger: 0.04,
-        }, '-=0.5')
-        .from(".promo__subtitle", {
+            stagger: 0.03,
+        }, 0.2)
+        .from([".promo__subtitle", ".promo__offer", ".promo__cta", ".promo__link"], {
             opacity: 0,
             y: 20,
-        }, '-=0.5')
-        .from(".promo__btns", {
-            opacity: 0,
-            y: 15,
-            stagger: .1,
-            duration: .5,
-        })
+            duration: 0.6,
+            stagger: 0.08,
+            clearProps: 'all',
+        }, 0.7)
         return () => split.revert();
     })
     return (
@@ -55,12 +51,14 @@ export function Promo()  {
             
             <div className="promo__content">
                 <div className="title title_fz16 promo__subtitle">NIKITA VOLOKHOV</div>
-                <h1 className="title title_fz48 promo__title"> FRONTEND <br /> DEVELOPER</h1>
-                <div className="promo__btns">
-                    <a href="#about"  onClick={(event) => scrollTo(event)} className="promo__link"> <span>[01]</span> ABOUT ME</a>
-                    <a href="#portfolio" onClick={(event) => scrollTo(event)} className="promo__link"> <span>[02]</span> PORTFOLIO</a>
-                    <a href="#contacts" onClick={(event) => scrollTo(event)} className="promo__link"> <span>[03]</span> contacts</a>
-                </div>
+                <h1 className="title title_fz48 promo__title">WEBSITES <br /> & WEB APPS</h1>
+                <p className="promo__offer">For small businesses, <span>from design to launch</span></p>
+                <Button className="promo__cta" />
+                <nav className="promo__btns">
+                    <a href="#portfolio" onClick={(event) => scrollTo(event)} className="promo__link"><span className="promo__link-number">[01]</span> <span className="line">Work</span></a>
+                    <a href="#services" onClick={(event) => scrollTo(event)} className="promo__link"><span className="promo__link-number">[02]</span> <span className="line">Services</span></a>
+                    <a href="#contacts" onClick={(event) => scrollTo(event)} className="promo__link"><span className="promo__link-number">[03]</span> <span className="line">Contacts</span></a>
+                </nav>
             </div>
 
             <div className="promo__portrait">

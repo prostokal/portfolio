@@ -5,7 +5,7 @@
     position: relative;
     min-height: 100vh;
     background: $bg-color;
-    padding-top: 110px;
+    padding-top: u(110);
     &__content {
         display: flex;
         flex-direction: column;
@@ -13,43 +13,65 @@
         z-index: 3;
     }
     &__title {
-        opacity: .9;
-        line-height: 50px;
-        max-width: 535px;
-        margin-top: 10px;
+        opacity: 1;
+        font-size: u(72);
+        line-height: u(74);
+        margin-top: u(14);
     }
     &__subtitle {
         opacity: .9;
         position: relative;
-        padding-left: 10px;
+        padding-left: u(10);
         z-index: 2;
         @include before_circle;
+    }
+    &__offer {
+        margin: u(22) 0 0 0;
+        font-size: u(23);
+        line-height: u(32);
+        span {
+            font-weight: 600;
+            text-decoration: underline;
+            text-decoration-color: $main-color;
+            text-decoration-thickness: u(4);
+            text-underline-offset: u(4);
+        }
+    }
+    &__cta {
+        align-self: flex-start;
+        margin-top: u(34);
     }
     &__btns {
         display: flex;
         flex-direction: column;
-        display: flex;
-        width: 220px;
         align-items: start;
-        justify-content: space-between;
-
+        margin-top: u(50);
     }
     &__link {
-        margin-top: 25px;
-        color: #000;
+        padding: u(9) 0;
+        color: $ink-color;
+        font-size: u(17);
+        line-height: u(24);
         font-weight: 500;
-        letter-spacing: 2px;
-        transition: all 0.4s;
+        letter-spacing: u(1);
         text-transform: uppercase;
-        span {
+        .line {
+            // Quiet until the pointer is over it: this is a menu, the button comes first.
+            background-size: 0 u(3), 0 1px;
+        }
+        &-number {
+            display: inline-block;
+            margin-right: u(6);
             font-weight: 400;
-            opacity: 0.4;
+            opacity: .5;
+            transition: opacity .35s;
         }
         &:hover {
-            color: #000;
-            letter-spacing: 3px;
-            transform: translateX(10px);
+            color: $ink-color;
             text-decoration: none;
+        }
+        &:active {
+            opacity: .6;
         }
     }
     &__portrait {
@@ -79,5 +101,31 @@
                 transparent 100%
             );
         }
+    }
+}
+
+@media (hover: hover) {
+    .promo__link:hover {
+        .line {
+            background-size: 100% u(3), 0 1px;
+        }
+        .promo__link-number {
+            opacity: 1;
+        }
+    }
+}
+
+// Wide screens: show the whole photo at the right instead of stretching it over the full width.
+@media (min-width: 993px) and (min-aspect-ratio: 3/2) {
+    .promo__portrait img {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: auto;
+        max-width: none;
+        mask-image: linear-gradient(to bottom, #000 91%, transparent 100%), linear-gradient(to right, transparent, #000 15%);
+        mask-composite: intersect;
+        -webkit-mask-image: linear-gradient(to bottom, #000 91%, transparent 100%), linear-gradient(to right, transparent, #000 15%);
+        -webkit-mask-composite: source-in;
     }
 }

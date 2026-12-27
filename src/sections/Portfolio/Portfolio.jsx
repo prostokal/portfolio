@@ -1,124 +1,55 @@
-import '../../scss/blocks/_title.scss';
 import './Portfolio.scss';
 
-import marvelApi from '../../assets/icons/portfolio/marvelApi.jpg';
-import food from '../../assets/icons/portfolio/food.jpg';
-import mellCoin from '../../assets/icons/portfolio/mellCoin.jpg';
-import notFound from '../../assets/icons/portfolio/notFound.png';
-
-import { useEffect, useState } from 'react';
-import { getProjects } from '../../services/projectServices';
+import { projects } from '../../data/projects';
+import { Arrow } from '../../components/Arrow/Arrow';
+import { SectionHead } from '../../components/SectionHead/SectionHead';
 
 import gsap from '../../libs/gsap';
 import { useGSAP } from '@gsap/react';
-import {fade} from '../../libs/animations';
+import { openPicture, reveal } from '../../libs/reveal';
+
+// Pages of this site open in the same tab, everything else in a new one.
+const target = (link) => (link.isPage ? {} : { target: '_blank', rel: 'noreferrer' });
 
 export function Portfolio() {
-    const [projects, setProjects] = useState([]);
-    const [projectSelected, setProjectSelected] = useState(0);
-
-
-    useEffect(() => {
-        onRequest();
-    }, []);
-
     useGSAP(() => {
-        const tl = gsap.timeline();
-        
-        tl.from(".portfolio__content", {
-            opacity: 0,
-            y: 90,
-            scrollTrigger: {
-                trigger: ".portfolio",
-                end: "center 5%",
-                scrub: true,
-            }
-        })
-    })
-   
-    const handleProjectClick = (projectId) => {
-        if (projectSelected === projectId) return;
-
-        fade('.portfolio__preview');
-        setProjectSelected(projectId);
-    }
-
-    const onRequest = async () => {
-        const projects = await getProjects();
-        
-        setProjects(projects);
-    }
-
-
-    
-    function renderProjectsList(arr) {
-        let projects = arr.map((item, i) => {
-            return (
-                <li
-                    onClick={() => {handleProjectClick(item.id)}}
-                    className={'portfolio__project' + (projectSelected === item.id ? ' active' : '')}
-                    key={item.id}>
-                    <span alt={item.title}  tabIndex='0' className="portfolio__project-button">{item.title}</span>
-                </li>
-            )
-        })
-        return projects;
-    }
-
-    function renderProjectPreview(arr) {
-        const images = {
-            marvelApi,
-            food,
-            mellCoin,
-            notFound
-        }
-        let project = arr.find((item) => item.id === projectSelected);
-             return (
-                <>
-                    <h3 className="portfolio__preview-title title_fz36">{project.title}</h3>
-                        <ul className="portfolio__preview-tech">
-                            {project.techList.map((tech, i) => {
-                                return (
-                                    <li className="title_fz16 portfolio__preview-tech-item" key={i}>{tech}</li>
-                                )
-                            })}                            
-                        </ul>
-                        <div className="portfolio__preview-descr">{project.description}</div>
-
-                        <div className="portfolio__preview-img">
-                            <img src={images[project.imageUrl] || images.notFound} alt="#" className="portfolio__img"/>
-                        </div>
-                        <div className="divider"></div>
-                        <div className="portfolio__preview-links">
-                            <a href={project.links[0]} className="link portfolio__preview__link">[ LIVE DEMO ]</a>
-                            <a href={project.links[1]} className="link portfolio__preview__link">[ GitHub ]</a>
-                        </div>
-                </>
-            )
-    }
-
-    const projectList = projects.length > 0 ? renderProjectsList(projects) : null;
-    const projectPreview = projects.length > 0 ? renderProjectPreview(projects) : null;
+        gsap.utils.toArray('.project').forEach((row) => {
+            openPicture(row.querySelector('.project__picture'), row);
+            reveal(row.querySelectorAll('.project__info > *'), { y: 24, stagger: 0.1, delay: 0.3 }, row);
+        });
+    });
 
     return (
-         <section className="portfolio" id="portfolio">
+        <section className="portfolio" id="portfolio">
             <div className="container">
-                <h2 className="portfolio__title title title_fz48">[02]</h2>
-                <h3 className="portfolio__subtitle title">projects</h3>
-                <div className="portfolio__content">
-                    <ul className="portfolio__list">
-                        {projectList}
-                    </ul>
+                <SectionHead number="01" title="Work" />
 
-
-
-                    <div className="portfolio__preview">
-                        {projectPreview}
-                    </div>
-
-                </div>
+                {projects.map((project) => (
+                    <article className="project" key={project.id}>
+                        <a
+                            href={project.links[0].href}
+                            {...target(project.links[0])}
+                            className="project__picture"
+                            tabIndex={-1}
+                            aria-hidden="true">
+                            <img src={project.image} width="1800" height="1125" alt="" />
+                            <span className="project__open"><Arrow /></span>
+                        </a>
+                        <div className="project__info">
+                            <h3 className="project__title">{project.title}</h3>
+                            <div className="project__tech">{[project.type, ...project.techList].join(' / ')}</div>
+                            <p className="project__text">{project.description}</p>
+                            <div className="project__links">
+                                {project.links.map((link) => (
+                                    <a key={link.href} href={link.href} {...target(link)} className="arrow-link">
+                                        <span className="line">{link.label}</span>
+                                    </a>
+                                ))}
+                            </div>
+                        </div>
+                    </article>
+                ))}
             </div>
-    </section>
-
-    )
+        </section>
+    );
 }

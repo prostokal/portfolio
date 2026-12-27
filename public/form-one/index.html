@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="A cinematic, scroll-controlled film exploring a singular expression of automotive form."
+    />
+    <meta name="theme-color" content="#E7DFD3" />
+    <title>Form One · concept page</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./vendor/lenis.css" />
+  </head>
+  <body>
+    <header class="site-header" id="site-header">
+      <a class="brand" href="#story" data-progress="0" aria-label="Form One, back to the start">
+        Form One
+      </a>
+    </header>
+
+    <main>
+      <section class="story" id="story" aria-label="A cinematic automotive reveal">
+        <div class="stage">
+          <img
+            class="poster"
+            src="./poster.jpg"
+            alt="A sculpted performance car in a warm, softly lit studio"
+            fetchpriority="high"
+          />
+          <canvas class="film" id="film" aria-hidden="true"></canvas>
+          <div class="shade" aria-hidden="true"></div>
+
+          <div class="story-content">
+            <div class="beat beat-opening" data-opening>
+              <h1 class="title"><span class="line"><span>Form One</span></span></h1>
+            </div>
+            <p class="scroll-hint" data-hint>Scroll to walk around it</p>
+
+            <div class="beat beat-front" data-beat="front">
+              <p class="title">
+                <span class="line"><span>Form, tuned</span></span>
+                <span class="line"><span>by air.</span></span>
+              </p>
+            </div>
+
+            <div class="beat beat-finale" data-beat="finale">
+              <h2 class="title">
+                <span class="line"><span>Designed</span></span>
+                <span class="line"><span>to move.</span></span>
+              </h2>
+            </div>
+
+            <ul class="labels">
+              <li class="label label-aero" data-label="aero"><i aria-hidden="true"></i><span><b>Front aero</b>Airflow</span></li>
+              <li class="label label-cockpit" data-label="cockpit"><i aria-hidden="true"></i><span><b>Cockpit</b>Visibility</span></li>
+              <li class="label label-rear" data-label="rear"><i aria-hidden="true"></i><span><b>Rear aero</b>Stability</span></li>
+            </ul>
+
+            <a class="replay" href="#story" data-progress="0" data-cta>Watch again</a>
+            <span class="progress" data-bar aria-hidden="true"></span>
+          </div>
+
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p class="footer-mark">Form One</p>
+      <p>Concept page, not a real product. The car is the Porsche Mission X; not affiliated with Porsche.</p>
+    </footer>
+
+    <script src="./vendor/gsap.min.js"></script>
+    <script src="./vendor/ScrollTrigger.min.js"></script>
+    <script src="./vendor/lenis.min.js"></script>
+    <script>
+      (() => {
+        const story = document.querySelector("#story");
+        const stage = document.querySelector(".stage");
+        const film = document.querySelector("#film");
+        const context = film.getContext("2d", { alpha: true });
+        const poster = document.querySelector(".poster");
+        const header = document.querySelector("#site-header");
+        const beats = [...document.querySelectorAll("[data-beat]")];
+        const labels = [...document.querySelectorAll("[data-label]")];
+        const cta = document.querySelector("[data-cta]");
+        const reducedMotion = window.matchMedia(
+          "(prefers-reduced-motion: reduce)",
+        ).matches;
+        const frameCount = 181; // Every frame of the 24 fps film, saved as small pictures.
+        const frames = new Array(frameCount);
+        let currentFrame = 0;
+        let targetFrame = 0;
+        let lastRenderedFrame = Number.NaN;
+        let pixelRatio = 1;
+        let sequenceReady = false;
+        let posterCovered = false;
+        let lenis;
+
+        context.imageSmoothingEnabled = true;
+        context.imageSmoothingQuality = "high";
+
+        function resizeCanvas() {
+          pixelRatio = Math.min(
+            window.devicePixelRatio || 1,
+            window.innerWidth < 700 ? 1.1 : 1.25,
+            1600 / Math.max(stage.clientWidth, stage.clientHeight), // larger than the frames only costs speed
+          );
+          const nextWidth = Math.round(stage.clientWidth * pixelRatio);
+          const nextHeight = Math.round(stage.clientHeight * pixelRatio);
+          if (film.width === nextWidth && film.height === nextHeight) return;
+
+          film.width = nextWidth;
+          film.height = nextHeight;
+          context.imageSmoothingEnabled = true;
+          context.imageSmoothingQuality = "high";
+
+          if (sequenceReady) {
+            renderFrame(currentFrame);
+            lastRenderedFrame = currentFrame;
+          }
+        }
+
+        function paintFrame(image, frameWeight = 1) {
+          if (!image?.width || !image.height) return;
+          const fitScale = Math.min(
+            film.width / image.width,
+            film.height / image.height,
+          );
+          const compactStage = stage.clientWidth / stage.clientHeight < 0.85;
+          const scale = compactStage
+            ? fitScale * 1.5 // tall screens: the car fills the width, the empty sides are cut
+            : Math.max(
+                film.width / image.width,
+                film.height / image.height,
+              );
+          const width = image.width * scale;
+          const height = image.height * scale;
+          context.globalAlpha = frameWeight;
+          context.drawImage(
+            image,
+            (film.width - width) / 2,
+            (film.height - height) / 2,
+            width,
+            height,
+          );
+        }
+
+        function drawSequence(position) {
+          targetFrame = Math.max(0, Math.min(frameCount - 1, position));
+        }
+
+        // The nearest ready frame, looking backwards (-1) or forwards (1).
+        function readyIndex(index, direction) {
+          for (let i = index; i >= 0 && i < frameCount; i += direction) {
+            if (frames[i]) return i;
+          }
+          return -1;
+        }
+
+        function renderFrame(position) {
+          const boundedPosition = Math.max(0, Math.min(frameCount - 1, position));
+          const before = readyIndex(Math.floor(boundedPosition), -1);
+          const after = readyIndex(Math.floor(boundedPosition) + 1, 1);
+          if (before < 0 && after < 0) return;
+
+          context.clearRect(0, 0, film.width, film.height);
+          if (before < 0 || after < 0) {
+            paintFrame(frames[before < 0 ? after : before]);
+          } else {
+            const blend = (boundedPosition - before) / (after - before);
+            if (after - before > 4) {
+              // Still loading: frames this far apart would show two cars at once.
+              paintFrame(frames[blend < 0.5 ? before : after]);
+            } else {
+              paintFrame(frames[before]);
+              if (blend > 0) paintFrame(frames[after], blend);
+            }
+          }
+          context.globalAlpha = 1;
+          softenEdges();
+          revealCanvas();
+        }
+
+        // On tall screens the film melts into the background above and below.
+        function softenEdges() {
+          if (stage.clientWidth / stage.clientHeight >= 0.85) return;
+          const height = film.width * 1.5 * 9 / 16;
+          const top = (film.height - height) / 2;
+          const fade = height * 0.16;
+          context.globalCompositeOperation = "destination-out";
+          for (const [from, to] of [[top - 2, top + fade], [top + height + 2, top + height - fade]]) {
+            const gradient = context.createLinearGradient(0, from, 0, to);
+            gradient.addColorStop(0, "rgba(0, 0, 0, 1)");
+            gradient.addColorStop(1, "rgba(0, 0, 0, 0)");
+            context.fillStyle = gradient;
+            context.fillRect(0, Math.min(from, to), film.width, fade + 2);
+          }
+          context.globalCompositeOperation = "source-over";
+        }
+
+        function revealCanvas() {
+          if (posterCovered) return;
+          posterCovered = true;
+          poster.classList.add("is-covered");
+        }
+
+        function renderCurrentFrame(deltaMilliseconds) {
+          if (!sequenceReady) return;
+          const deltaSeconds = Math.min(
+            0.05,
+            Math.max(0.001, (deltaMilliseconds || 16.667) / 1000),
+          );
+          const follow = 1 - Math.exp(-deltaSeconds / 0.025);
+          currentFrame += (targetFrame - currentFrame) * follow;
+
+          if (Math.abs(targetFrame - currentFrame) < 0.001) {
+            currentFrame = targetFrame;
+          }
+
+          if (
+            !Number.isFinite(lastRenderedFrame) ||
+            Math.abs(currentFrame - lastRenderedFrame) >= 0.004
+          ) {
+            renderFrame(currentFrame);
+            lastRenderedFrame = currentFrame;
+          }
+        }
+
+        const compact = window.innerWidth < 700;
+
+        // Frames are unpacked before they are needed: unpacking during the scroll makes it stutter.
+        async function loadFrame(index) {
+          const folder = compact ? "frames-small" : "frames";
+          const response = await fetch(`./${folder}/${String(index + 1).padStart(3, "0")}.jpg`);
+          if (!response.ok) return;
+          const file = await response.blob();
+          const width = compact ? 720 : 1152;
+          frames[index] = await createImageBitmap(file, {
+            resizeWidth: width,
+            resizeHeight: Math.round((width * 9) / 16),
+            resizeQuality: "high",
+          }).catch(() => createImageBitmap(file));
+          sequenceReady = true;
+          lastRenderedFrame = Number.NaN; // draw again: a closer frame may have arrived
+        }
+
+        // Every 16th frame first, then the gaps: the scroll works almost at once and gets smoother.
+        function loadSequence() {
+          const order = [];
+          // Phones have less memory, so they keep every second frame; the rest is blended.
+          for (let step = 16; step >= (compact ? 2 : 1); step /= 2) {
+            for (let index = 0; index < frameCount; index += step) {
+              if (!order.includes(index)) order.push(index);
+            }
+          }
+          const worker = async () => {
+            while (order.length) {
+              const index = order.shift();
+              await loadFrame(index).catch(() => {});
+            }
+          };
+          for (let count = 0; count < 6; count += 1) worker();
+        }
+
+        const linesOf = (element) => element.querySelectorAll(".line > span");
+
+        // Each line of a title rises from behind its own edge, and leaves the same way.
+        function titleIn(timeline, element, start) {
+          timeline.set(element, { autoAlpha: 1 }, start);
+          timeline.fromTo(
+            linesOf(element),
+            { yPercent: 115 },
+            { yPercent: 0, duration: 0.07, stagger: 0.018, ease: "power3.out" },
+            start,
+          );
+        }
+
+        function titleOut(timeline, element, start) {
+          timeline.fromTo(
+            linesOf(element),
+            { yPercent: 0 },
+            { yPercent: -115, duration: 0.05, stagger: 0.012, ease: "power2.in", immediateRender: false },
+            start,
+          );
+          timeline.set(element, { autoAlpha: 0 }, start + 0.065);
+        }
+
+        function initLenis() {
+          gsap.registerPlugin(ScrollTrigger);
+          lenis = new Lenis({
+            lerp: reducedMotion ? 1 : 0.055,
+            smoothWheel: !reducedMotion,
+            syncTouch: !reducedMotion,
+            syncTouchLerp: 0.055,
+          });
+          lenis.on("scroll", ScrollTrigger.update);
+          // Lenis and the canvas renderer share GSAP's single requestAnimationFrame ticker.
+          gsap.ticker.add((time, deltaMilliseconds) => {
+            lenis.raf(time * 1000);
+            renderCurrentFrame(deltaMilliseconds);
+          });
+          gsap.ticker.lagSmoothing(0);
+        }
+
+        function createScrollTimeline() {
+          const playhead = { frame: 0 };
+          const timeline = gsap.timeline({
+            scrollTrigger: {
+              id: "roadster-sequence",
+              trigger: story,
+              start: "top top",
+              end: "bottom bottom",
+              pin: stage,
+              pinSpacing: false,
+              scrub: true,
+              anticipatePin: 1,
+              invalidateOnRefresh: true,
+            },
+          });
+
+          timeline.to(
+            playhead,
+            {
+              frame: frameCount - 1,
+              duration: 1,
+              ease: "none",
+              onUpdate: () => {
+                drawSequence(playhead.frame);
+              },
+            },
+            0,
+          );
+
+          // The first title moves as a whole: its line belongs to the entrance on load.
+          const opening = document.querySelector("[data-opening]");
+          const hint = document.querySelector("[data-hint]");
+          timeline.to(opening, { yPercent: -60, autoAlpha: 0, duration: 0.09, ease: "power1.in" }, 0.015);
+          timeline.to(hint, { autoAlpha: 0, duration: 0.03, ease: "none" }, 0.005);
+          timeline.fromTo(header, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.04, ease: "none" }, 0.09);
+
+          const labelMoments = { aero: [0.12, 0.31], cockpit: [0.15, 0.34], rear: [0.18, 0.37] };
+          for (const label of labels) {
+            const [start, end] = labelMoments[label.dataset.label];
+            const line = label.querySelector("i");
+            const copy = label.querySelector("span");
+            timeline.set(label, { autoAlpha: 1 }, start);
+            timeline.fromTo(line, { scaleX: 0 }, { scaleX: 1, duration: 0.05, ease: "power2.out" }, start);
+            timeline.fromTo(copy, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.045, ease: "power2.out" }, start + 0.02);
+            timeline.to(label, { autoAlpha: 0, duration: 0.03, ease: "none" }, end);
+          }
+
+          const [front, finale] = beats;
+          titleIn(timeline, front, 0.42);
+          titleOut(timeline, front, 0.6);
+          titleIn(timeline, finale, 0.7); // the last title stays to the end
+
+          timeline.fromTo(
+            cta,
+            { autoAlpha: 0, y: 14 },
+            { autoAlpha: 1, y: 0, duration: 0.05, ease: "power2.out" },
+            0.92,
+          );
+          timeline.to(header, { autoAlpha: 0, duration: 0.03, ease: "none" }, 0.95); // makes room for the title on the way to the footer
+          timeline.fromTo("[data-bar]", { scaleX: 0 }, { scaleX: 1, duration: 1, ease: "none" }, 0);
+
+          if (!reducedMotion) {
+            gsap.from(linesOf(opening), { yPercent: 115, duration: 1.3, ease: "power4.out", delay: 0.15 });
+          }
+
+          ScrollTrigger.refresh();
+          ScrollTrigger.update();
+          drawSequence(timeline.progress() * (frameCount - 1));
+          currentFrame = targetFrame;
+        }
+
+        function scrollToProgress(progress) {
+          const boundedProgress = Math.max(0, Math.min(1, progress));
+          const trigger = ScrollTrigger.getById("roadster-sequence");
+          const fallbackStart = story.getBoundingClientRect().top + window.scrollY;
+          const fallbackEnd = fallbackStart + story.offsetHeight - window.innerHeight;
+          const scrollTarget = trigger
+            ? trigger.start + (trigger.end - trigger.start) * boundedProgress
+            : fallbackStart + (fallbackEnd - fallbackStart) * boundedProgress;
+          lenis.scrollTo(scrollTarget, {
+            immediate: reducedMotion,
+            duration: 2.6, // the film runs backwards on the way
+            easing: (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2),
+          });
+        }
+
+        document.querySelectorAll("[data-progress]").forEach((link) => {
+          link.addEventListener("click", (event) => {
+            event.preventDefault();
+            scrollToProgress(Number(link.dataset.progress));
+          });
+        });
+
+        window.addEventListener("resize", () => {
+          resizeCanvas();
+          ScrollTrigger.refresh();
+        }, { passive: true });
+
+        resizeCanvas();
+        initLenis();
+        createScrollTimeline();
+        loadSequence();
+      })();
+    </script>
+  </body>
+</html>

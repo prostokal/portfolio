@@ -8,4 +8,8 @@ export default defineConfig({
     react(),
     babel({ presets: [reactCompilerPreset()] })
   ],
+  // Two pages: the portfolio and the Morrow case.
+  build: {
+    rolldownOptions: { input: ['index.html', 'morrow/index.html'] },
+  },
 })

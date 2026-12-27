@@ -1,0 +1,30 @@
+@use "../base/variables" as *;
+// Every section starts the same way: a faint number and the heading, both on the left.
+.section-head {
+    margin-bottom: u(50);
+    &__number {
+        font-size: u(31);
+        line-height: u(40);
+        font-weight: bold;
+        opacity: .15;
+    }
+    &__title {
+        font-size: u(48);
+        line-height: u(56);
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+}
+@media (max-width: 768px) {
+    .section-head {
+        margin-bottom: 28px;
+        &__number {
+            font-size: 24px;
+            line-height: 32px;
+        }
+        &__title {
+            font-size: 34px;
+            line-height: 40px;
+        }
+    }
+}

@@ -4,35 +4,35 @@
     opacity: .1;
     text-transform: uppercase;
     font-weight: bold;
-    font-size: 36px;
-    line-height: 60px;
+    font-size: u(36);
+    line-height: u(60);
     span {
         opacity: 0.7;
         font-weight: 400;
     }
     &_fz12 {
-        font-size: 12px;
+        font-size: u(12);
         line-height: normal;
         font-weight: normal;
     }
     &_fz14 {
-        font-size: 14px;
-        line-height: 21px;
+        font-size: u(14);
+        line-height: u(21);
     }
     &_fz16 {        
-        font-size: 16px;        
-        line-height: 24px;
+        font-size: u(16);        
+        line-height: u(24);
         font-weight: bold;
     }
     &_fz20 {
-        font-size: 20px;
-        line-height: 30px;
+        font-size: u(20);
+        line-height: u(30);
     }
     &_fz48 {
-        font-size: 48px;
+        font-size: u(48);
     }
     &_fz36 {
-        font-size: 36px;
+        font-size: u(36);
         line-height: normal;
         font-weight: 500;
     }
@@ -43,7 +43,7 @@
         &:before {
             left: 50%;
             transform: translateX(-50%);
-            top: -6px;
+            top: u(-6);
         }
     }
     &__section-subtitle {

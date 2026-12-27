@@ -1,0 +1,49 @@
+@use "../base/variables" as *;
+@use "../base/mixins" as *;
+// Text links: a thin line shows that they can be clicked, on hover the blue one is drawn over it.
+.arrow-link {
+    display: inline-block;
+    padding: u(8) 0;
+    color: $ink-color;
+    font-size: u(17);
+    line-height: u(26);
+    font-weight: 600;
+    &::before {
+        content: '>';
+        display: inline-block;
+        margin-right: u(10);
+        opacity: .4;
+        transition: transform .35s $ease, opacity .35s;
+    }
+    &_back::before {
+        content: '<';
+    }
+    &:hover {
+        color: $ink-color;
+        text-decoration: none;
+    }
+    &:active span {
+        opacity: .6;
+    }
+}
+.line {
+    padding-bottom: u(3);
+    background:
+        linear-gradient($main-color, $main-color) no-repeat left bottom / 0 u(3),
+        linear-gradient(rgba($ink-color, .25), rgba($ink-color, .25)) no-repeat left bottom / 100% 1px;
+    transition: background-size .45s $ease;
+}
+@media (hover: hover) {
+    .arrow-link:hover {
+        &::before {
+            opacity: 1;
+            transform: translateX(u(4));
+        }
+        &.arrow-link_back::before {
+            transform: translateX(u(-4));
+        }
+        .line {
+            @include draw-line;
+        }
+    }
+}

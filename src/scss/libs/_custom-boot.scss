@@ -7,8 +7,15 @@
     padding: 0;
     box-sizing: border-box;
 }
+:root {
+    // Follows the smaller side, so an ultra-wide but low screen does not get huge text.
+    --u: clamp(1px, min(100vw / 1440, 100vh / 760), 1.8px);
+}
+body {
+    font-size: u(16);
+}
 .container {
-    width: 1140px;
+    width: u(1140);
     margin: 0 auto;
 }
 
@@ -24,20 +31,29 @@ h1,h2,h3,h4,h5,h6,li,ul {
     display: none;
 }
 .divider {
-    margin: 15px auto 0px auto;
+    margin: u(15) auto u(0) auto;
     display: block;
     height: 1px;
     width: 80%;
     background: $border-color;
 }
-.link {
-    text-transform: uppercase;
-    transition: all .3s;
-    color: #000;
-    opacity: .8;
-    &:hover {
-        color: black;
-        text-decoration: none;
-        transform: translateX(5px);
+a,
+button {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    &:focus-visible {
+        outline: 2px solid $ink-color;
+        outline-offset: u(4);
+        border-radius: u(3);
+    }
+    &:focus:not(:focus-visible) {
+        outline: none;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: .01ms !important;
     }
 }

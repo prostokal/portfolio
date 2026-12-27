@@ -1,3 +1,10 @@
 $main-color : #a7c7ff;
 $bg-color: #F5F4F4;
+$ink-color: #212529;
+$ease: cubic-bezier(.22, 1, .36, 1);
 $border-color: rgba(#5E6064, 0.1);
+
+// Size that grows with the screen: 1px up to 1440px wide, then in proportion (see --u in _custom-boot.scss).
+@function u($n) {
+    @return calc(#{$n} * var(--u));
+}

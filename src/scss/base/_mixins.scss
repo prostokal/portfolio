@@ -6,10 +6,23 @@
         z-index: -1;
         top: -25%;
         left: 0;
-        width: 36px;
-        height: 36px;
+        width: u(36);
+        height: u(36);
         border-radius: 100%;
         opacity: .6;
         background: $main-color;
     }    
+}
+// The hover of an <Arrow> inside.
+@mixin run-arrow {
+    .arrow svg {
+        transform: translateX(110%);
+        &:first-child {
+            transform: none;
+        }
+    }
+}
+// The hover of a .line.
+@mixin draw-line {
+    background-size: 100% u(3), 100% 1px;
 }

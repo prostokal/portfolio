@@ -1,61 +1,88 @@
-@use "../../scss/base/mixins" as *;
 @use "../../scss/base/variables" as *;
+// The only section in full colour: this is where the page leads.
 .contacts {
-    border-top: 1px solid $border-color;
-    padding: 30px 0;
-    min-height: 400px;
-    background: $bg-color;
-    overflow: hidden;
-    &__subtitle {
-        margin-top: 20px;
-        font-size: 23px;
-    }
-    &__headline {
-        font-size: 31px;
-        text-align: right;
-
+    background: $main-color;
+    padding: u(110) 0;
+    .section-head {
+        margin-bottom: u(36);
+        &__number {
+            opacity: .35;
+        }
     }
     &__content {
-        position: relative;
-        margin-top: 15px;
-        display: flex;
-        border: 1px solid $border-color;
-        border-right: 0;
-        border-left: 0;
-        padding: 30px 0;
-        justify-content: space-between;
-        &::after {
-            position: absolute;
-            content: "//////";
-            opacity: .1;
-            top: 50%;
-            right: 50%;
+        display: grid;
+        grid-template-columns: u(680) 1fr;
+        gap: u(80);
+        align-items: end;
+    }
+    &__button {
+        --side: #{u(72)};
+        font-size: u(20);
+        .button__body {
+            min-height: u(72);
         }
     }
-    &__contact {
-        position: relative;
-        width: 280px;
-        margin-top: 15px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        &-link.link{
-            text-transform: none;
-            font-size: 19px;
-            font-weight: 500;
-            opacity: .3;
+    &__email {
+        margin: u(22) 0 0 0;
+        font-size: u(18);
+        line-height: u(28);
+        &-link {
+            display: inline-block;
+            padding: u(8) 0 u(3) 0;
+            color: $ink-color;
+            font-weight: 600;
+            background: linear-gradient($ink-color, $ink-color) no-repeat left bottom / 100% 2px;
+            transition: background-size .45s $ease;
+            &:hover {
+                color: $ink-color;
+                text-decoration: none;
+            }
+            &:active {
+                opacity: .6;
+            }
         }
-        &::after {
-            content: '>';
-            position: absolute;
-            left: 35%;
+    }
+    &__about p {
+        margin: 0;
+        font-size: u(18);
+        line-height: u(28);
+    }
+}
+@media (max-width: 1200px) {
+    .contacts__content {
+        grid-template-columns: 1.4fr 1fr;
+        gap: 50px;
+    }
+}
+@media (max-width: 768px) {
+    .contacts {
+        padding: 70px 0;
+        &__content {
+            grid-template-columns: 1fr;
+            gap: 48px;
         }
-        &-subtitle {
-            position: relative;
-        }
-        &:first-child {
-            margin: 0;
-        }
-    }   
-    
+    }
+}
+@media (max-width: 576px) {
+    .contacts__button {
+        font-size: 17px;
+    }
+}
+@media (max-width: 360px) {
+    .contacts__button {
+        --side: 52px;
+        font-size: 16px;
+    }
+}
+// The line runs away and is drawn again.
+@media (hover: hover) {
+    .contacts__email-link:hover {
+        animation: contacts-line .7s $ease;
+    }
+}
+@keyframes contacts-line {
+    0% { background-position: right bottom; background-size: 100% 2px; }
+    45% { background-position: right bottom; background-size: 0 2px; }
+    46% { background-position: left bottom; background-size: 0 2px; }
+    100% { background-position: left bottom; background-size: 100% 2px; }
 }
