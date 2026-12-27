@@ -54,6 +54,7 @@ button {
     *,
     *::before,
     *::after {
-        transition-duration: .01ms !important;
+        // Not a tiny duration: that switches transitions on everywhere, and GSAP then reads wrong values.
+        transition: none !important;
     }
 }
